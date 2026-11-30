@@ -638,7 +638,7 @@ export class CreateEventComponent implements OnInit, OnDestroy {
           'Are you sure you want to award certificates to attendees of this event?',
           'If not, please cancel and disable the "Event with Certificate" option.',
         ].join(' '),
-        subTitle: 'Please confirm to proceeed.',
+        subTitle: 'Please confirm to proceed.',
         primaryAction: 'Proceed',
         secondaryAction: 'Cancel',
         isCertificateConfirmation: true,
