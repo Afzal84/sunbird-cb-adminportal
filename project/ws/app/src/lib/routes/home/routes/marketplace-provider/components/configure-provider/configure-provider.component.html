@@ -22,6 +22,7 @@
         <ws-app-access-settings
           [providerDetails]="providerDetails"
           (loadProviderDetails)="getProviderDetails($event)"
+          (openProviderSettings)="openProviderSettings()"
         ></ws-app-access-settings>
       </ng-container>
       <ng-container *ngIf="activeMenuItem === 'licence_notifications'">

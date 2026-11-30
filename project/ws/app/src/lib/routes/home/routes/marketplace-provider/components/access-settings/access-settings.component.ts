@@ -32,6 +32,7 @@ export class AccessSettingsComponent implements OnChanges {
   @Input() providerDetails?: any
   // asks the page to read the provider again once its enrolment check preference is saved
   @Output() loadProviderDetails = new EventEmitter<boolean>()
+  @Output() openProviderSettings = new EventEmitter<void>()
   @ViewChild(AccessControlComponent) accessControl?: AccessControlComponent
 
   // a copy for this page, the library changes its config as it goes
@@ -73,6 +74,10 @@ export class AccessSettingsComponent implements OnChanges {
   // Saves the enrolment check preference on the provider when it changed, then, for Yes, the user groups. A save that
   // fails stops there, and the library is told what the api says.
   onAccessControlData(event: ISpvSaveEvent): void {
+    if (event?.action === NsAccessControlConfig.SPV_EDIT_PROVIDER_SETTINGS_ACTION) {
+      this.openProviderSettings.emit()
+      return
+    }
     if (event?.action !== NsAccessControlConfig.SPV_SAVE_ACTION) {
       return
     }

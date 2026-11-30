@@ -23,6 +23,7 @@ const MAX_RECIPIENTS = 100
 const RECIPIENT_PAGE_SIZES = [20, 50, 100]
 // what a provider starts with until the api gives its thresholds
 const DEFAULT_THRESHOLDS = [50, 75, 90, 100]
+const LIMIT_EXHAUSTED_THRESHOLD = 100
 const EMAIL_PATTERN = /^[\w\-.+]+@([\w-]+\.)+[\w-]{2,}$/
 
 // Licence Notifications: the consumption thresholds of the Over All Limit that send an alert, and the partner's
@@ -45,6 +46,7 @@ export class LicenceNotificationsComponent implements OnChanges {
   private savedThresholds: number[] = [...DEFAULT_THRESHOLDS]
   thresholdControl = new FormControl<number | null>(null)
   maxThresholds = MAX_THRESHOLDS
+  limitExhaustedThreshold = LIMIT_EXHAUSTED_THRESHOLD
   alertsEnabled = true
   // while Save is being sent
   saving = false
@@ -140,6 +142,9 @@ export class LicenceNotificationsComponent implements OnChanges {
   }
 
   removeThreshold(threshold: number): void {
+    if (threshold === LIMIT_EXHAUSTED_THRESHOLD) {
+      return
+    }
     this.thresholds = this.thresholds.filter(value => value !== threshold)
   }
 
@@ -281,6 +286,9 @@ export class LicenceNotificationsComponent implements OnChanges {
       this.pageIndex = 0
       this.consumedCount = _.get(accessSettings, 'result.licence.consumed', this.consumedCount)
       this.savedSignature = this.settingsSignature()
+      if (!this.thresholds.includes(LIMIT_EXHAUSTED_THRESHOLD)) {
+        this.thresholds = [...this.thresholds, LIMIT_EXHAUSTED_THRESHOLD]
+      }
     })
   }
 
