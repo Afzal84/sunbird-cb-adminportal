@@ -211,6 +211,17 @@ describe('AccessSettingsComponent', () => {
       expect(marketPlaceSvc.upsertProviderAccessSettings).not.toHaveBeenCalled()
       expect(accessControl.completeSpvSave).not.toHaveBeenCalled()
     })
+
+    it('should ask the page to open Provider Settings from Edit in Provider Settings, saving nothing', () => {
+      const openProviderSettings = jest.fn()
+      component.openProviderSettings.subscribe(openProviderSettings)
+
+      component.onAccessControlData({ userGroup: null, action: NsAccessControlConfig.SPV_EDIT_PROVIDER_SETTINGS_ACTION })
+
+      expect(openProviderSettings).toHaveBeenCalledTimes(1)
+      expect(marketPlaceSvc.updateProviderPreference).not.toHaveBeenCalled()
+      expect(marketPlaceSvc.upsertProviderAccessSettings).not.toHaveBeenCalled()
+    })
   })
 
   it('should say a read failure in an error toast of this tab', () => {
