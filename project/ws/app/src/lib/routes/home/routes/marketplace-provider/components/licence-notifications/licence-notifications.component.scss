@@ -141,6 +141,10 @@
     background: #e7f5e9;
     color: #1d8923;
   }
+
+  &.limit-exhausted {
+    padding-right: 10px;
+  }
 }
 
 .max-note {

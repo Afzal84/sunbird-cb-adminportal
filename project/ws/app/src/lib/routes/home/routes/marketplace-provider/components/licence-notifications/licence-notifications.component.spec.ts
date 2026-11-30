@@ -210,7 +210,7 @@ describe('LicenceNotificationsComponent', () => {
     })
 
     it('should disable the thresholds while alerts are off, keeping them as they are', () => {
-      component.removeThreshold(100)
+      component.removeThreshold(90)
       component.alertsEnabled = false
       typeThreshold(80)
       fixture.detectChanges()
@@ -218,7 +218,20 @@ describe('LicenceNotificationsComponent', () => {
       expect((page().querySelector('fieldset.threshold-chips') as HTMLFieldSetElement).disabled).toBe(true)
       expect(component.canAddThreshold).toBe(false)
       component.addThreshold()
-      expect(component.thresholds).toEqual([50, 75, 90])
+      expect(component.thresholds).toEqual([50, 75, 100])
+    })
+
+    it('should always keep the 100% threshold, which has no remove button', () => {
+      const chips = Array.from(page().querySelectorAll('.threshold-chip')) as HTMLElement[]
+      expect(chips.map(chip => !!chip.querySelector('.chip-remove'))).toEqual([true, true, true, false])
+      expect(chips.map(chip => chip.textContent!.replace(/\s+/g, ' ').trim()))
+        .toEqual(['✓ 50% · 20,000 ×', '75% · 30,000 ×', '90% · 36,000 ×', '100% · 40,000'])
+      expect(chips[3].classList).toContain('limit-exhausted')
+
+      component.removeThreshold(100)
+
+      expect(component.thresholds).toEqual([50, 75, 90, 100])
+      expect(component.hasUnsavedChanges).toBe(false)
     })
   })
 
@@ -289,7 +302,7 @@ describe('LicenceNotificationsComponent', () => {
       // 21,496 of 40,000 is 53.74%: 53% is reached, 54% isn't
       typeThreshold(53)
       component.addThreshold()
-      component.removeThreshold(100)
+      component.removeThreshold(90)
       typeThreshold(54)
       component.addThreshold()
       fixture.detectChanges()
@@ -331,23 +344,39 @@ describe('LicenceNotificationsComponent', () => {
     })
 
     it('should save the thresholds as they were added and removed', () => {
-      component.removeThreshold(100)
+      component.removeThreshold(90)
       typeThreshold(60)
       component.addThreshold()
 
       component.save()
 
-      expect(marketPlaceSvc.upsertNotificationSettings.mock.calls[0][0].thresholds).toEqual([50, 60, 75, 90])
+      expect(marketPlaceSvc.upsertNotificationSettings.mock.calls[0][0].thresholds).toEqual([50, 60, 75, 100])
       expect(component.hasUnsavedChanges).toBe(false)
     })
 
     it('should read thresholds that come as { threshold }', () => {
       marketPlaceSvc.readNotificationSettings.mockReturnValue(of({
-        result: { ...savedSettings.result, thresholds: [{ threshold: 90 }, { threshold: 50 }, { threshold: 75 }] },
+        result: {
+          ...savedSettings.result,
+          thresholds: [{ threshold: 90 }, { threshold: 100 }, { threshold: 50 }, { threshold: 75 }],
+        },
       }))
       open('partner-2')
 
-      expect(component.thresholds).toEqual([50, 75, 90])
+      expect(component.thresholds).toEqual([50, 75, 90, 100])
+      expect(component.hasUnsavedChanges).toBe(false)
+    })
+
+    it('should add the 100% threshold back to saved settings without it, for Save to store it', () => {
+      marketPlaceSvc.readNotificationSettings.mockReturnValue(of({ result: { ...savedSettings.result, thresholds: [75, 50] } }))
+      open('partner-2')
+
+      expect(component.thresholds).toEqual([50, 75, 100])
+      expect(component.hasUnsavedChanges).toBe(true)
+
+      component.save()
+
+      expect(marketPlaceSvc.upsertNotificationSettings.mock.calls[0][0].thresholds).toEqual([50, 75, 100])
       expect(component.hasUnsavedChanges).toBe(false)
     })
 

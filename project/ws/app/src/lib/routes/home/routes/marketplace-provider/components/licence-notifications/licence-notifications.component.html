@@ -47,10 +47,12 @@
               <!-- a threshold consumption has reached is crossed (green, with a tick) and has sent its alert, the
                    others (blue) are not reached yet; hovering one says which -->
               <span class="threshold-chip" *ngFor="let threshold of thresholds"
-                [class.crossed]="isCrossed(threshold)" [matTooltip]="thresholdTooltip(threshold)">
+                [class.crossed]="isCrossed(threshold)" [class.limit-exhausted]="threshold === limitExhaustedThreshold"
+                [matTooltip]="thresholdTooltip(threshold)">
                 <span *ngIf="isCrossed(threshold)" aria-hidden="true">&#10003;</span>
                 {{ threshold }}% &middot; {{ thresholdLicences(threshold) | number }}
-                <button type="button" class="chip-remove" [attr.aria-label]="'Remove the ' + threshold + '% threshold'"
+                <button *ngIf="threshold !== limitExhaustedThreshold" type="button" class="chip-remove"
+                  [attr.aria-label]="'Remove the ' + threshold + '% threshold'"
                   (click)="$event.stopPropagation(); removeThreshold(threshold)" (keydown)="$event.stopPropagation()">&times;</button>
               </span>
               <ng-container *ngIf="!isThresholdListFull; else listFull">
