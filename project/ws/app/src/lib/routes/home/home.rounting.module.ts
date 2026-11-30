@@ -36,6 +36,7 @@ import { KCMMappingComponent } from './routes/kcm-mapping/kcm-mapping.component'
 import { SurveyComponent } from './routes/survey/survey.component'
 import { RequestCopyDetailsV2Component } from './routes/request/request-copy-details-v2/request-copy-details-v2.component'
 import { DesignationApprovalListComponent } from './routes/designation-approval/designation-approval-list/designation-approval-list.component'
+import { spvAdminOnlyGuard } from '../../../../../../../src/app/guards/general.guard'
 
 const routes: Routes = [
   {
@@ -447,6 +448,7 @@ const routes: Routes = [
       },
       {
         path: 'marketplace-providers',
+        canMatch: [spvAdminOnlyGuard],
         loadChildren: () => import('./routes/marketplace-provider/marketplace-provider.module').then(u => u.MarketplaceProviderModule),
       },
       {

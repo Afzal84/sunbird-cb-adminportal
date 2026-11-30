@@ -46,7 +46,7 @@
     "@ngx-translate/core": "^15.0.0",
     "@ngx-translate/http-loader": "8.0.0",
     "@project-sunbird/telemetry-sdk": "0.0.26",
-    "@sunbird-cb/access-settings": "0.0.7-cbrelease-4.8.42",
+    "@sunbird-cb/access-settings": "0.0.8-cbrelease-4.8.42",
     "@sunbird-cb/collection": "0.0.5-ang-17-20",
     "@sunbird-cb/consumption": "0.0.18-ang-17-20",
     "@sunbird-cb/design-system": "0.0.6",
