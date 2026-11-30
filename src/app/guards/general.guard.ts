@@ -1,12 +1,15 @@
-import { Injectable } from '@angular/core'
+import { inject, Injectable } from '@angular/core'
 import {
-  ActivatedRouteSnapshot, Router, RouterStateSnapshot,
+  ActivatedRouteSnapshot, CanMatchFn, Router, RouterStateSnapshot,
   // RouterStateSnapshot,
   UrlTree
 } from '@angular/router'
 import { ConfigurationsService, AuthKeycloakService } from '@sunbird-cb/utils-v2'
 // tslint:disable-next-line
 import _ from 'lodash'
+
+export const spvAdminOnlyGuard: CanMatchFn = () => (inject(ConfigurationsService).userRoles || new Set()).has('spv_admin')
+
 @Injectable({
   providedIn: 'root',
 })
