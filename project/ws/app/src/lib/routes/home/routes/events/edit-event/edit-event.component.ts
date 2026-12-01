@@ -143,6 +143,8 @@ export class EditEventComponent implements OnInit, OnDestroy {
   showRajyaField = false
   fullEdit: boolean = false
   filter = 'upcoming'
+  hasCertificateRequiredValue = false
+  certificateRequiredChanged = false
   constructor(private snackBar: MatSnackBar, private eventsSvc: EventsService, private matDialog: MatDialog,
     // tslint:disable-next-line:align
     private router: Router, private configSvc: ConfigurationsService, private changeDetectorRefs: ChangeDetectorRef,
@@ -218,8 +220,10 @@ export class EditEventComponent implements OnInit, OnDestroy {
         }
         this.createEventForm.controls['eventTime'].setValue(eventObj.endDate)
         this.createEventForm.controls['eventType'].setValue(eventObj.resourceType)
+        const certificateRequiredValue = String(eventObj.certificateRequired || '').toLowerCase()
+        this.hasCertificateRequiredValue = this.isCertificateRequiredValueAvailable(eventObj.certificateRequired)
         this.createEventForm.controls['certificateRequired'].setValue(
-          String(eventObj.certificateRequired || '').toLowerCase() === 'yes' ? 'yes' : 'no'
+          certificateRequiredValue === 'yes' ? 'yes' : 'no'
         )
         this.todayDate = new Date((new Date(eventObj.endDate).getTime()))
         const dateStr = eventObj.startTime.split(':')
@@ -336,6 +340,18 @@ export class EditEventComponent implements OnInit, OnDestroy {
       })
     }
   }
+
+  get shouldShowCertificateToggle(): boolean {
+    const currentFilter = (this.filter || '').toLowerCase()
+    const isCompletedOrArchived = currentFilter === 'past' || currentFilter === 'archive'
+    return !isCompletedOrArchived || this.hasCertificateRequiredValue
+  }
+
+  isCertificateRequiredValueAvailable(value: any): boolean {
+    const certificateRequiredValue = String(value || '').toLowerCase()
+    return certificateRequiredValue === 'yes' || certificateRequiredValue === 'no'
+  }
+
   filterTimeSlotsByDate(event: Date): void {
     const selected = new Date(event)
     const today = new Date()
@@ -675,8 +691,12 @@ export class EditEventComponent implements OnInit, OnDestroy {
       this.reqPayload.request.event.registrationLink = this.youTubeUrlChange(this.createEventForm.controls['conferenceLink'].value)
     }
 
-    this.reqPayload.request.event.certificateRequired =
-      this.createEventForm.controls['certificateRequired'].value === 'yes' ? 'Yes' : 'No'
+    const certificateRequiredControl = this.createEventForm.controls['certificateRequired']
+    if (!certificateRequiredControl.disabled &&
+      (this.hasCertificateRequiredValue || this.certificateRequiredChanged)) {
+      this.reqPayload.request.event.certificateRequired =
+        certificateRequiredControl.value === 'yes' ? 'Yes' : 'No'
+    }
 
     if (this.createEventForm.controls['state'] && this.createEventForm.controls['state'].value && this.showRajyaField) {
       this.reqPayload['request']['event']['resourceTypeDetails'] = this.getStateDetail()
@@ -769,6 +789,7 @@ export class EditEventComponent implements OnInit, OnDestroy {
   }
 
   onCertificateRequiredChange(checked: boolean) {
+    this.certificateRequiredChanged = true
     this.createEventForm.controls['certificateRequired'].setValue(checked ? 'yes' : 'no')
   }
 

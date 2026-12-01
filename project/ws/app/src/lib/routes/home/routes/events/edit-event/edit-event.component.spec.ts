@@ -153,6 +153,43 @@ describe('EditEventComponent', () => {
 		expect(component.minutes).toBe(30)
 	})
 
+	test('should hide the certificate toggle for completed and archived events when the API value is missing', () => {
+		component.hasCertificateRequiredValue = false
+
+		component.filter = 'past'
+		expect(component.shouldShowCertificateToggle).toBe(false)
+
+		component.filter = 'archive'
+		expect(component.shouldShowCertificateToggle).toBe(false)
+	})
+
+	test('should show the certificate toggle for completed and archived events when the API provides Yes or No', () => {
+		component.hasCertificateRequiredValue = true
+
+		component.filter = 'past'
+		expect(component.shouldShowCertificateToggle).toBe(true)
+
+		component.filter = 'archive'
+		expect(component.shouldShowCertificateToggle).toBe(true)
+	})
+
+	test('should show the certificate toggle for other tabs when the API value is missing', () => {
+		component.hasCertificateRequiredValue = false
+		component.filter = 'upcoming'
+
+		expect(component.shouldShowCertificateToggle).toBe(true)
+	})
+
+	test('should recognize only Yes and No as available certificate API values', () => {
+		expect(component.isCertificateRequiredValueAvailable('Yes')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable('No')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable('yes')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable('no')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable(null)).toBe(false)
+		expect(component.isCertificateRequiredValueAvailable(undefined)).toBe(false)
+		expect(component.isCertificateRequiredValueAvailable('')).toBe(false)
+	})
+
 	test('should open dialog when openDialog is called', () => {
 		component.openDialog()
 		expect(mockMatDialog.open).toHaveBeenCalled()
@@ -288,17 +325,42 @@ describe('EditEventComponent', () => {
 		expect(payload.request.event.registrationLink).toBe('https://example.com/updated')
 		expect(payload.request.event.identifier).toBe('mock-event-id')
 		expect(payload.request.event.versionKey).toBe('mock-version-key')
-		expect(payload.request.event.certificateRequired).toBe('No')
+		expect(payload.request.event).not.toHaveProperty('certificateRequired')
 	})
 
 	test('should send certificateRequired when updating a non-webinar event', () => {
 		component.createEventForm.get('eventType')?.setValue('Karmayogi Talks')
-		component.createEventForm.get('certificateRequired')?.setValue('yes')
+		component.createEventForm.get('certificateRequired')?.enable()
+		component.onCertificateRequiredChange(true)
 
 		component.onSubmit()
 
 		const payload = mockEventsService.updateEvent.mock.calls[0][1]
 		expect(payload.request.event.certificateRequired).toBe('Yes')
+	})
+
+	test('should preserve certificateRequired in the payload when the loaded event already has the field', () => {
+		component.hasCertificateRequiredValue = true
+		component.certificateRequiredChanged = false
+		component.createEventForm.get('certificateRequired')?.enable()
+		component.createEventForm.get('certificateRequired')?.setValue('no')
+
+		component.onSubmit()
+
+		const payload = mockEventsService.updateEvent.mock.calls[0][1]
+		expect(payload.request.event.certificateRequired).toBe('No')
+	})
+
+	test('should omit certificateRequired when the control is disabled', () => {
+		component.hasCertificateRequiredValue = true
+		component.certificateRequiredChanged = true
+		component.createEventForm.get('certificateRequired')?.setValue('yes')
+		component.createEventForm.get('certificateRequired')?.disable()
+
+		component.onSubmit()
+
+		const payload = mockEventsService.updateEvent.mock.calls[0][1]
+		expect(payload.request.event).not.toHaveProperty('certificateRequired')
 	})
 
 	test('should submit after confirmation when certificate is enabled', () => {
@@ -360,6 +422,7 @@ describe('EditEventComponent', () => {
 		component.createEventForm.get('eventDurationHours')?.setValue(1)
 		component.createEventForm.get('eventDurationMinutes')?.setValue(30)
 		component.createEventForm.get('conferenceLink')?.setValue('https://example.com/updated')
+		component.createEventForm.get('certificateRequired')?.enable()
 		component.onCertificateRequiredChange(false)
 
 		// Mock error response

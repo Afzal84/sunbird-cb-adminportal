@@ -48,6 +48,10 @@
 }
 
 ::ng-deep .certificate-confirmation-dialog {
+    .subtitle {
+        color: #1B4CA1 !important;
+    }
+
     .cancel,
     .primary {
         min-width: 76px;

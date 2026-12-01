@@ -178,7 +178,7 @@
                                     </mat-select>
                                 </mat-form-field>
                             </div>
-                            <div class="certificate-toggle-field">
+                            <div class="certificate-toggle-field" *ngIf="shouldShowCertificateToggle">
                                 <mat-slide-toggle id="certificateRequired" aria-label="Event with Certificate"
                                     [disabled]="createEventForm.controls['certificateRequired'].disabled"
                                     [checked]="createEventForm.controls['certificateRequired'].value === 'yes'"
