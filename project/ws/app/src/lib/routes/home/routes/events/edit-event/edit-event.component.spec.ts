@@ -24,10 +24,9 @@ class MockEventsService {
 				learningObjective: 'Mock Agenda',
 				registrationLink: 'https://example.com/meeting',
 				resourceType: 'Webinar',
-				startDate: '2025-03-01',
-				endDate: '2025-03-01',
+				endDate: '2026-11-25',
 				startTime: '10:00',
-				endTime: '11:30:00+05:30',
+				endTime: '23:00:00+05:30',
 				duration: 90,
 				creatorDetails: JSON.stringify([{ name: 'John Doe', email: 'john@example.com', mdoName: 'Test Department' }]),
 				versionKey: 'mock-version-key'
@@ -36,9 +35,10 @@ class MockEventsService {
 	}));
 	crreateAsset = jest.fn().mockReturnValue(of({ result: { identifier: 'mock-content-id' } }));
 	uploadFile = jest.fn().mockReturnValue(of({ result: { artifactUrl: 'mock-artifact-url' } }));
-	updateEvent = jest.fn().mockReturnValue(of({ result: { identifier: 'mock-event-id', versionKey: 'new-version-key' } }));
-	publishEvent = jest.fn().mockReturnValue(of({ result: {} }));
-	getSlwResourceTypeDetail = jest.fn().mockReturnValue(of({ slwResourceTypeDetails: [] }));
+	updateEvent = jest.fn().mockReturnValue(of({
+		result: { identifier: 'mock-event-id', versionKey: 'new-version-key' }
+	}));
+	publishEvent = jest.fn().mockReturnValue(of({ result: { identifier: 'mock-event-id' } }));
 }
 
 class MockMatDialog {
@@ -66,7 +66,7 @@ class MockChangeDetectorRef {
 
 class MockActivatedRoute {
 	params = of({ id: 'mock-event-id' });
-	queryParams = of({ filter: 'upcoming' });
+	queryParams = of({ filter: 'all' });
 	snapshot = {
 		data: {
 			configService: {
@@ -125,6 +125,8 @@ describe('EditEventComponent', () => {
 			mockEvents as any,
 			mockProfileUtilSvc as any
 		)
+		component.createEventForm.get('eventDate')?.setValue(new Date('2026-11-25'))
+		component.createEventForm.get('eventTime')?.setValue('10:00')
 
 		// Set up some spies
 		jest.spyOn(document, 'getElementById').mockReturnValue({
@@ -138,9 +140,7 @@ describe('EditEventComponent', () => {
 	})
 
 	afterEach(() => {
-		jest.useRealTimers()
 		jest.restoreAllMocks()
-		jest.clearAllMocks()
 	})
 
 	test('should initialize the component', () => {
@@ -158,8 +158,46 @@ describe('EditEventComponent', () => {
 		expect(component.createEventForm.get('description')?.value).toBe('Mock Description')
 		expect(component.createEventForm.get('conferenceLink')?.value).toBe('https://example.com/meeting')
 		expect(component.createEventForm.get('eventType')?.value).toBe('Webinar')
+		expect(component.createEventForm.get('certificateRequired')?.value).toBe('no')
 		expect(component.hours).toBe(1)
 		expect(component.minutes).toBe(30)
+	})
+
+	test('should hide the certificate toggle for completed and archived events when the API value is missing', () => {
+		component.hasCertificateRequiredValue = false
+
+		component.filter = 'past'
+		expect(component.shouldShowCertificateToggle).toBe(false)
+
+		component.filter = 'archive'
+		expect(component.shouldShowCertificateToggle).toBe(false)
+	})
+
+	test('should show the certificate toggle for completed and archived events when the API provides Yes or No', () => {
+		component.hasCertificateRequiredValue = true
+
+		component.filter = 'past'
+		expect(component.shouldShowCertificateToggle).toBe(true)
+
+		component.filter = 'archive'
+		expect(component.shouldShowCertificateToggle).toBe(true)
+	})
+
+	test('should show the certificate toggle for other tabs when the API value is missing', () => {
+		component.hasCertificateRequiredValue = false
+		component.filter = 'upcoming'
+
+		expect(component.shouldShowCertificateToggle).toBe(true)
+	})
+
+	test('should recognize only Yes and No as available certificate API values', () => {
+		expect(component.isCertificateRequiredValueAvailable('Yes')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable('No')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable('yes')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable('no')).toBe(true)
+		expect(component.isCertificateRequiredValueAvailable(null)).toBe(false)
+		expect(component.isCertificateRequiredValueAvailable(undefined)).toBe(false)
+		expect(component.isCertificateRequiredValueAvailable('')).toBe(false)
 	})
 
 	test('should open dialog when openDialog is called', () => {
@@ -237,6 +275,8 @@ describe('EditEventComponent', () => {
 	})
 
 	test('should add presenters when addPresenters is called', () => {
+		component.presentersArr = []
+		component.participantsArr = []
 		const mockResponseObj = {
 			data: {
 				'0': {
@@ -287,7 +327,6 @@ describe('EditEventComponent', () => {
 
 		component.onSubmit()
 
-		// update succeeded synchronously: button re-enabled, loader shown until publish completes
 		expect(component.disableCreateButton).toBe(false)
 		expect(component.displayLoader).toBe(true)
 		expect(mockEventsService.updateEvent).toHaveBeenCalled()
@@ -310,6 +349,81 @@ describe('EditEventComponent', () => {
 		expect(payload.request.event.recordedLinks).toBeUndefined()
 		expect(payload.request.event.identifier).toBe('mock-event-id')
 		expect(payload.request.event.versionKey).toBe('mock-version-key')
+		expect(payload.request.event).not.toHaveProperty('certificateRequired')
+	})
+
+	test('should send certificateRequired when updating a non-webinar event', () => {
+		component.createEventForm.get('eventType')?.setValue('Karmayogi Talks')
+		component.createEventForm.get('certificateRequired')?.enable()
+		component.onCertificateRequiredChange(true)
+
+		component.onSubmit()
+
+		const payload = mockEventsService.updateEvent.mock.calls[0][1]
+		expect(payload.request.event.certificateRequired).toBe('Yes')
+	})
+
+	test('should preserve certificateRequired in the payload when the loaded event already has the field', () => {
+		component.hasCertificateRequiredValue = true
+		component.certificateRequiredChanged = false
+		component.createEventForm.get('certificateRequired')?.enable()
+		component.createEventForm.get('certificateRequired')?.setValue('no')
+
+		component.onSubmit()
+
+		const payload = mockEventsService.updateEvent.mock.calls[0][1]
+		expect(payload.request.event.certificateRequired).toBe('No')
+	})
+
+	test('should omit certificateRequired when the control is disabled', () => {
+		component.hasCertificateRequiredValue = true
+		component.certificateRequiredChanged = true
+		component.createEventForm.get('certificateRequired')?.setValue('yes')
+		component.createEventForm.get('certificateRequired')?.disable()
+
+		component.onSubmit()
+
+		const payload = mockEventsService.updateEvent.mock.calls[0][1]
+		expect(payload.request.event).not.toHaveProperty('certificateRequired')
+	})
+
+	test('should submit after confirmation when certificate is enabled', () => {
+		const submitSpy = jest.spyOn(component, 'onSubmit').mockImplementation()
+		component.createEventForm.get('certificateRequired')?.enable()
+		component.createEventForm.get('certificateRequired')?.setValue('yes')
+		mockMatDialog.open.mockReturnValue({ afterClosed: () => of('confirmed') })
+
+		component.onSubmitClick()
+
+		expect(mockMatDialog.open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+			disableClose: true,
+			data: expect.objectContaining({
+				primaryAction: 'Proceed',
+				secondaryAction: 'Cancel',
+			}),
+		}))
+		expect(submitSpy).toHaveBeenCalledTimes(1)
+	})
+
+	test('should submit directly without a dialog when certificate is disabled', () => {
+		const submitSpy = jest.spyOn(component, 'onSubmit').mockImplementation()
+		component.onCertificateRequiredChange(false)
+
+		component.onSubmitClick()
+
+		expect(mockMatDialog.open).not.toHaveBeenCalled()
+		expect(submitSpy).toHaveBeenCalledTimes(1)
+	})
+
+	test('should submit directly without a dialog when certificate control is disabled for an expired event', () => {
+		const submitSpy = jest.spyOn(component, 'onSubmit').mockImplementation()
+		component.createEventForm.get('certificateRequired')?.setValue('yes')
+		component.createEventForm.get('certificateRequired')?.disable()
+
+		component.onSubmitClick()
+
+		expect(mockMatDialog.open).not.toHaveBeenCalled()
+		expect(submitSpy).toHaveBeenCalledTimes(1)
 	})
 
 	test('should handle form submission with zero duration', () => {
@@ -334,12 +448,16 @@ describe('EditEventComponent', () => {
 		component.createEventForm.get('eventDurationHours')?.setValue(1)
 		component.createEventForm.get('eventDurationMinutes')?.setValue(30)
 		component.createEventForm.get('conferenceLink')?.setValue('https://example.com/updated')
+		component.createEventForm.get('certificateRequired')?.enable()
+		component.onCertificateRequiredChange(false)
 
 		// Mock error response
 		mockEventsService.updateEvent.mockReturnValue(throwError({ error: 'Error:Update failed' }))
 
 		component.onSubmit()
 
+		const payload = mockEventsService.updateEvent.mock.calls[0][1]
+		expect(payload.request.event.certificateRequired).toBe('No')
 		expect(mockSnackBar.open).toHaveBeenCalledWith('Update failed', 'X', { duration: 5000 })
 		expect(component.displayLoader).toBe(false)
 		expect(component.disableCreateButton).toBe(false)
@@ -403,9 +521,9 @@ describe('EditEventComponent', () => {
 			expect(fixture.nativeElement.querySelector('label.sub_title')).toBeNull()
 		})
 
-		test('should render the "Event type" caption and presenters hint as spans', () => {
-			const spans: Element[] = Array.from(fixture.nativeElement.querySelectorAll('span'))
-			expect(spans.some(span => textOf(span) === 'Event type')).toBe(true)
+		test('should render the event type label and presenters hint', () => {
+			const eventTypeLabel: Element = fixture.nativeElement.querySelector('.event-type-field > label')
+			expect(textOf(eventTypeLabel)).toBe('Event type')
 			const hint: Element = fixture.nativeElement.querySelector('#presenter span.form-label')
 			expect(textOf(hint)).toBe('Presenters added are displayed in the event details page')
 		})
