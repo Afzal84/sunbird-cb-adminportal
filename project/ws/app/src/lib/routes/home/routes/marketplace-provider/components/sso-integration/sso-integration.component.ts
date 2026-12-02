@@ -63,6 +63,7 @@ export class SsoIntegrationComponent implements OnInit {
         ...this.providerDetails?.data,
         protocol: 'LTI',
         ltiConfiguration: {
+          clientId: ltiForm.get('clientId')?.value,
           toolPublicJwksUrl: ltiForm.get('toolPublicJwksUrl')?.value,
           oidcLoginInitiationUrl: ltiForm.get('oidcLoginInitiationUrl')?.value,
           redirectLaunchUrl: ltiForm.get('redirectLaunchUrl')?.value,
