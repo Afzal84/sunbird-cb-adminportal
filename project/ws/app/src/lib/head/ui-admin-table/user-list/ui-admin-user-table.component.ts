@@ -211,8 +211,15 @@ export class UIAdminUserTableComponent implements OnInit, AfterViewInit, OnChang
                 })
               }
             })
-            if (this.subOrgType === 'state') {
+            const subOrgType = this.subOrgType?.toLowerCase()
+            if (subOrgType === 'cbp-providers' && this.userRoleDetails.includes('CBP_ADMIN')) {
+              this.snackBar.open('User already have Admin role')
+              return
+            }
+            if (subOrgType === 'state') {
               this.userRoleDetails.push('STATE_ADMIN')
+            } else if (subOrgType === 'cbp-providers') {
+              this.userRoleDetails.push('CBP_ADMIN')
             } else {
               this.userRoleDetails.push('MDO_ADMIN')
             }
@@ -229,7 +236,7 @@ export class UIAdminUserTableComponent implements OnInit, AfterViewInit, OnChang
               },
                 // tslint:disable-next-line:align
                 (error: any) => {
-                  this.openSnackbar(error.error.message)
+                  this.openSnackbar(error?.error?.message || 'Unable to assign admin. Please try again.')
                 })
             }
           }
