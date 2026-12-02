@@ -4,7 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 import { ActivatedRoute, Router } from '@angular/router'
 import { CreateMDOService as MDO2 } from '../../../routes/home/services/create-mdo.services'
 import { EventService } from '@sunbird-cb/utils-v2'
-import { of } from 'rxjs'
+import { of, throwError } from 'rxjs'
 
 describe('UIAdminUserTableComponent', () => {
     let component: UIAdminUserTableComponent
@@ -142,6 +142,62 @@ describe('UIAdminUserTableComponent', () => {
         expect(mockCreateMDOService2.assignAdminToDepartment).toHaveBeenCalledWith('u1', 'dept-1', ['PUBLIC', 'STATE_ADMIN'])
         expect(mockSnackBar.open).toHaveBeenCalledWith('Admin assigned Successfully')
         jest.useRealTimers()
+    })
+
+    it('should assign CBP_ADMIN when adding an admin for a CBP provider', () => {
+        const dialogRef = { afterClosed: jest.fn().mockReturnValue(of({ data: [{ userId: 'u1' }] })) }
+        mockDialog.open.mockReturnValue(dialogRef as any)
+        component.ngOnInit()
+        component.subOrgType = 'cbp-providers'
+
+        component.openPopup()
+
+        expect(mockCreateMDOService2.assignAdminToDepartment)
+            .toHaveBeenCalledWith('u1', 'dept-1', ['PUBLIC', 'CBP_ADMIN'])
+    })
+
+    it('should show a message and not reassign an existing CBP_ADMIN role', () => {
+        const dialogRef = { afterClosed: jest.fn().mockReturnValue(of({ data: [{ userId: 'u1' }] })) }
+        mockDialog.open.mockReturnValue(dialogRef as any)
+        mockCreateMDOService2.searchedUserdata = of([
+            { userId: 'u1', organisations: [{ roles: ['PUBLIC', 'CBP_ADMIN'] }] },
+        ])
+        component.ngOnInit()
+        component.subOrgType = 'cbp-providers'
+
+        component.openPopup()
+
+        expect(mockSnackBar.open).toHaveBeenCalledWith('User already have Admin role')
+        expect(mockCreateMDOService2.assignAdminToDepartment).not.toHaveBeenCalled()
+    })
+
+    it('should show the API error when assigning CBP_ADMIN fails', () => {
+        const dialogRef = { afterClosed: jest.fn().mockReturnValue(of({ data: [{ userId: 'u1' }] })) }
+        mockDialog.open.mockReturnValue(dialogRef as any)
+        mockCreateMDOService2.assignAdminToDepartment.mockReturnValue(
+            throwError({ error: { message: 'Admin assignment failed' } })
+        )
+        component.ngOnInit()
+        component.subOrgType = 'cbp-providers'
+
+        component.openPopup()
+
+        expect(mockSnackBar.open).toHaveBeenCalledWith('Admin assignment failed', 'X', { duration: 5000 })
+        expect(mockSnackBar.open).not.toHaveBeenCalledWith('Admin assigned Successfully')
+    })
+
+    it('should show a fallback message when the assignment error has no message', () => {
+        const dialogRef = { afterClosed: jest.fn().mockReturnValue(of({ data: [{ userId: 'u1' }] })) }
+        mockDialog.open.mockReturnValue(dialogRef as any)
+        mockCreateMDOService2.assignAdminToDepartment.mockReturnValue(throwError({}))
+        component.ngOnInit()
+        component.subOrgType = 'cbp-providers'
+
+        component.openPopup()
+
+        expect(mockSnackBar.open).toHaveBeenCalledWith(
+            'Unable to assign admin. Please try again.', 'X', { duration: 5000 }
+        )
     })
 
     it('should navigate to create-user on gotoCreateUser', () => {
