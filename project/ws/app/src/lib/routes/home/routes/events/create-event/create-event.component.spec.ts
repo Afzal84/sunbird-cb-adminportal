@@ -35,7 +35,7 @@ describe('CreateEventComponent', () => {
 			uploadFile: jest.fn(),
 			createEvent: jest.fn(),
 			publishEvent: jest.fn(),
-			getSlwResourceTypeDetail: jest.fn().mockReturnValue(of({ slwResourceTypeDetails: [], eventTypeCert: {} })),
+			getSlwResourceTypeDetail: jest.fn().mockReturnValue(of({})),
 		} as any
 
 		mockRouter = {
@@ -109,7 +109,7 @@ describe('CreateEventComponent', () => {
 			mockEventService as any,
 			mockProfileUtilService as any,
 			mockPipePublicURL as any,
-			mockLoaderService,
+			{ setLoaderState: jest.fn() } as any,
 		)
 
 		component.ngOnInit()
