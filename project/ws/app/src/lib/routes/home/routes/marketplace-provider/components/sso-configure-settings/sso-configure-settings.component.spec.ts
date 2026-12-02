@@ -51,13 +51,13 @@ describe('SsoConfigureSettingsComponent', () => {
     expect(component.ssoSettingsForm.get('ssoUrl')!.hasError('invalidUrl')).toBe(true)
   })
 
-  it('builds only the four editable LTI controls up front', () => {
-    expect(Object.keys(component.ltiForm.controls)).toEqual(['toolPublicJwksUrl', 'oidcLoginInitiationUrl', 'redirectLaunchUrl', 'deepLinkingUrl'])
+  it('builds only the five editable LTI controls up front', () => {
+    expect(Object.keys(component.ltiForm.controls)).toEqual(['clientId', 'toolPublicJwksUrl', 'oidcLoginInitiationUrl', 'redirectLaunchUrl', 'deepLinkingUrl'])
   })
 
-  it('requires the three mandatory LTI fields only', () => {
+  it('requires the four mandatory LTI fields only', () => {
     const required = Object.keys(component.ltiForm.controls).filter(k => component.ltiForm.get(k)!.hasError('required'))
-    expect(required).toEqual(['toolPublicJwksUrl', 'oidcLoginInitiationUrl', 'redirectLaunchUrl'])
+    expect(required).toEqual(['clientId', 'toolPublicJwksUrl', 'oidcLoginInitiationUrl', 'redirectLaunchUrl'])
     expect(component.ltiForm.get('deepLinkingUrl')!.valid).toBe(true)
   })
 
@@ -89,7 +89,9 @@ describe('SsoConfigureSettingsComponent', () => {
     expect(component.showLtiReadonlyFields).toBe(true)
     expect(component.ltiForm.get('toolIssuer')!.value).toBe('issuer')
     expect(component.ltiForm.get('deepLinkingUrl')!.value).toBe('')
-      ;['ltiVersion', 'toolIssuer', 'clientId', 'deploymentId'].forEach(k => expect(component.ltiForm.get(k)!.disabled).toBe(true))
+      ;['ltiVersion', 'toolIssuer', 'deploymentId'].forEach(k => expect(component.ltiForm.get(k)!.disabled).toBe(true))
+    expect(component.ltiForm.get('clientId')!.enabled).toBe(true)
+    expect(component.ltiForm.get('clientId')!.value).toBe('client')
     expect(component.ltiForm.get('toolPublicJwksUrl')!.enabled).toBe(true)
     component.onSettingsChange('sso')
     expect(warn).not.toHaveBeenCalled()
@@ -107,7 +109,7 @@ describe('SsoConfigureSettingsComponent', () => {
   it('keeps the two forms independent when switching', () => {
     component.ssoSettingsForm.get('clientId')!.setValue('sso-client')
     component.onSettingsChange('LTI')
-    expect(component.ltiForm.get('clientId')).toBeNull()
+    expect(component.ltiForm.get('clientId')!.value).toBe('')
   })
 
   it('locks the protocol and skips the SSO API for a saved LTI provider', () => {
@@ -303,6 +305,7 @@ describe('SsoConfigureSettingsComponent - behaviour', () => {
     // dirty but required URLs are empty -> invalid
     expect(component.canSaveLti).toBe(false)
     component.ltiForm.patchValue({
+      clientId: 'client',
       toolPublicJwksUrl: 'https://tool.example.com/jwks',
       oidcLoginInitiationUrl: 'https://tool.example.com/login',
       redirectLaunchUrl: 'https://tool.example.com/launch',
@@ -402,6 +405,7 @@ describe('SsoConfigureSettingsComponent - behaviour', () => {
       component.ltiForm.markAsDirty()
       expect(component.isSaveDisabled).toBe(true)
       component.ltiForm.patchValue({
+        clientId: 'client',
         toolPublicJwksUrl: 'https://tool.example.com/jwks',
         oidcLoginInitiationUrl: 'https://tool.example.com/login',
         redirectLaunchUrl: 'https://tool.example.com/launch',

@@ -283,29 +283,32 @@
         </div>
         <div class="flex flex-column gap-1 mat-field-rounded">
           <div class="flex items-center gap-1">
-            <span class="label">Tool Issuer</span>
-          </div>
-          <mat-form-field class="w-full">
-            <input matInput formControlName="toolIssuer" />
-          </mat-form-field>
-        </div>
-        <div class="flex flex-column gap-1 mat-field-rounded">
-          <div class="flex items-center gap-1">
-            <span class="label">Client ID</span>
-          </div>
-          <mat-form-field class="w-full">
-            <input matInput formControlName="clientId" />
-          </mat-form-field>
-        </div>
-        <div class="flex flex-column gap-1 mat-field-rounded">
-          <div class="flex items-center gap-1">
             <span class="label">Deployment ID</span>
           </div>
           <mat-form-field class="w-full">
             <input matInput formControlName="deploymentId" />
           </mat-form-field>
         </div>
+        <div class="flex flex-column gap-1 mat-field-rounded md:col-span-2">
+          <div class="flex items-center gap-1">
+            <span class="label">Tool Issuer</span>
+          </div>
+          <mat-form-field class="w-full">
+            <input matInput formControlName="toolIssuer" />
+          </mat-form-field>
+        </div>
       </ng-container>
+      <div class="flex flex-column gap-1 mat-field-rounded md:col-span-2">
+        <div class="flex items-center gap-1 required">
+          <span class="label">Client ID</span>
+        </div>
+        <mat-form-field class="w-full">
+          <input matInput placeholder="Type here" formControlName="clientId" />
+          <mat-error class="m-1"
+            *ngIf="ltiForm.get('clientId').hasError('required') && (ltiForm.get('clientId').dirty || ltiForm.get('clientId').touched)">This
+            field is required</mat-error>
+        </mat-form-field>
+      </div>
       <div class="flex flex-column gap-1 mat-field-rounded md:col-span-2">
         <div class="flex items-center gap-1 required">
           <span class="label">Tool Public JWKS URL</span>

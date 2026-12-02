@@ -37,7 +37,7 @@ export class SsoConfigureSettingsComponent implements OnInit, OnChanges {
   settingsType: SettingsType = 'sso'
   ltiForm!: FormGroup
   // Backend-provided identity controls; added (disabled) only for a saved LTI provider
-  readonly ltiReadonlyKeys = ['ltiVersion', 'toolIssuer', 'clientId', 'deploymentId']
+  readonly ltiReadonlyKeys = ['ltiVersion', 'toolIssuer', 'deploymentId']
   showLtiReadonlyFields = false
 
   initialFormValue: any = {}
@@ -66,6 +66,7 @@ export class SsoConfigureSettingsComponent implements OnInit, OnChanges {
 
   buildLtiForm(): FormGroup {
     return this.formBuilder.group({
+      clientId: ['', [Validators.required]],
       toolPublicJwksUrl: ['', [Validators.required, this.ltiUrlValidator()]],
       oidcLoginInitiationUrl: ['', [Validators.required, this.ltiUrlValidator()]],
       redirectLaunchUrl: ['', [Validators.required, this.ltiUrlValidator()]],
@@ -119,6 +120,7 @@ export class SsoConfigureSettingsComponent implements OnInit, OnChanges {
   // Patches the editable LTI controls and, when the API returned them, adds the read-only identity controls
   patchLtiForm(config: { [key: string]: any }) {
     this.ltiForm.patchValue({
+      clientId: config['clientId'] ?? '',
       toolPublicJwksUrl: config['toolPublicJwksUrl'] ?? '',
       oidcLoginInitiationUrl: config['oidcLoginInitiationUrl'] ?? '',
       redirectLaunchUrl: config['redirectLaunchUrl'] ?? '',

@@ -12,6 +12,7 @@ describe('SsoIntegrationComponent', () => {
   const makeLtiSettings = (value: any = {}): any => ({
     settingsType: 'LTI',
     ltiForm: new FormGroup({
+      clientId: new FormControl(value.clientId ?? 'client', Validators.required),
       toolPublicJwksUrl: new FormControl(value.toolPublicJwksUrl ?? 'https://example.com/jwks', Validators.required),
       oidcLoginInitiationUrl: new FormControl(value.oidcLoginInitiationUrl ?? 'https://example.com/login', Validators.required),
       redirectLaunchUrl: new FormControl(value.redirectLaunchUrl ?? 'https://example.com/launch', Validators.required),
@@ -106,6 +107,7 @@ describe('SsoIntegrationComponent', () => {
       marketplaceService.updateProvider.mockReturnValue(of({ params: { status: 'success' }, result: { id: 'r' } }))
       component.saveLtiConfiguration()
       expect(marketplaceService.updateProvider.mock.calls[0][0].data.ltiConfiguration.deepLinkingUrl).toBe('https://example.com/dl')
+      expect(marketplaceService.updateProvider.mock.calls[0][0].data.ltiConfiguration.clientId).toBe('client')
       expect(settings.ltiForm.dirty).toBe(false)
       expect(emitted).toHaveBeenCalledWith(true)
       expect(component.providerResponse).toEqual({ id: 'r' })
