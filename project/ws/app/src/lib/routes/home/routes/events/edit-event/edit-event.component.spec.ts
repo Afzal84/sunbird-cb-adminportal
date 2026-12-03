@@ -506,6 +506,15 @@ describe('EditEventComponent', () => {
 			fixture.detectChanges()
 		})
 
+		test('should render the edit event form inside the page container', () => {
+			const container: Element = fixture.nativeElement.querySelector('.container-balanced')
+			const form: Element = fixture.nativeElement.querySelector('form.create-event-form')
+
+			expect(container).toBeTruthy()
+			expect(form).toBeTruthy()
+			expect(container.contains(form)).toBe(true)
+		})
+
 		test('should render the section headings as spans, not labels', () => {
 			const headings: Element[] = Array.from(fixture.nativeElement.querySelectorAll('span.heading'))
 			expect(headings.map(textOf)).toEqual(['Event details', 'Add link', 'Date time', 'Presenters'])
