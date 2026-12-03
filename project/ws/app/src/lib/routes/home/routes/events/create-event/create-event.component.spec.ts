@@ -119,6 +119,18 @@ describe('CreateEventComponent', () => {
 		expect(component).toBeTruthy()
 	})
 
+	it('should load SLW resource configuration on initialization', () => {
+		expect(mockEventsService.getSlwResourceTypeDetail).toHaveBeenCalledWith({
+			request: {
+				type: 'page',
+				subType: 'slwResourceTypeDetails',
+				action: 'page-configuration',
+				component: 'spv',
+				rootOrgId: '*',
+			},
+		})
+	})
+
 	describe('Form Validation', () => {
 		it('should initialize with invalid form', () => {
 			expect(component.createEventForm.valid).toBeFalsy()
